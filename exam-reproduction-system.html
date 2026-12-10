@@ -1,0 +1,1821 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>REPROVA</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              pine: "#124C34",
+              leaf: "#176B45",
+              tint: "#EAF4EE",
+              mist: "#F3F4F6",
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      :root {
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        color-scheme: light;
+      }
+      html,
+      body {
+        margin: 0;
+        font-family: "Inter", system-ui, sans-serif;
+        background: #f7f9f7;
+        color: #1f2937;
+      }
+      *:focus-visible {
+        outline: 2px solid #176b45;
+        outline-offset: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+    <script>
+      const { useState, useContext } = React;
+      const html = htm.bind(React.createElement);
+      const C = React.createContext();
+      const P = {
+        home: "M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M9 22V12h6v10",
+        plus: "M12 5v14M5 12h14",
+        list: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
+        users:
+          "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75",
+        book: "M4 19.5A2.5 2.5 0 0 1 6.5 17H20 M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z",
+        file: "M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5z M14 2v6h6",
+        bell: "M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9 M10.3 21a1.94 1.94 0 0 0 3.4 0",
+        clock: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20 M12 6v6l4 2",
+        inbox:
+          "M22 12h-6l-2 3h-4l-2-3H2 M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z",
+        cog: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6 M19 12h2M3 12h2M12 3v2M12 19v2",
+        pkg: "M21 8l-9-5-9 5v8l9 5 9-5z M3 8l9 5 9-5 M12 13v8",
+        check: "M20 6L9 17l-5-5",
+        checks: "M18 6L7 17l-5-5 M22 10l-7.5 7.5L13 16",
+        menu: "M3 6h18M3 12h18M3 18h18",
+        upload:
+          "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M17 8l-5-5-5 5 M12 3v12",
+      };
+      const Ic = ({ n }) =>
+        html`<svg
+          className="w-4 h-4 shrink-0"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d=${P[n]} />
+        </svg>`;
+      const now = () =>
+        new Date().toLocaleString("en-PH", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+        });
+      const dOnly = (s) => s.split(",").slice(0, 2).join(",");
+      const DIVS = [
+          "Lower School",
+          "High School",
+          "Senior High School",
+          "College",
+        ],
+        TYPES = [
+          "Preliminary Examination",
+          "Midterm Examination",
+          "Final Examination",
+        ];
+      const ST = [
+        "Submitted",
+        "Processing",
+        "Ready for Pickup",
+        "Released",
+        "Distributed to Proctors",
+      ];
+      const BC = {
+        Submitted: "bg-slate-200 text-slate-700",
+        Processing: "bg-blue-100 text-blue-800",
+        "Ready for Pickup": "bg-amber-100 text-amber-800",
+        Released: "bg-teal-100 text-teal-800",
+        "Distributed to Proctors": "bg-green-200 text-green-900",
+      };
+      const FAC = [
+        ["f1", "Maria Santos", "College", "Information Technology"],
+        ["f2", "Jose Reyes", "High School"],
+        ["f3", "Ana Lim", "Lower School"],
+        ["f4", "Paolo Cruz", "Senior High School"],
+        ["f5", "Liza Ramos", "College", "Business Administration"],
+        ["f6", "Mark Dizon", "College", "Engineering"],
+        ["f7", "Grace Tolentino", "Lower School"],
+        ["f8", "Ben Castillo", "High School"],
+        ["f9", "Rhea Dela Cruz", "College", "Education"],
+        ["f10", "Karl Mercado", "College", "Information Technology"],
+      ].map(([id, name, div, dept]) => ({
+        id,
+        name,
+        div,
+        dept: dept || "—",
+        role: "faculty",
+      }));
+      const SUP = {
+        id: "s1",
+        name: "Gloria Navarro",
+        role: "supplies",
+        div: "Supplies Office",
+        dept: "—",
+      };
+      const ACC = [...FAC, SUP];
+      const SUBJ = [
+        [
+          "MATH3",
+          "Mathematics 3",
+          "Lower School",
+          "—",
+          "Grade 3",
+          "Whole year",
+        ],
+        ["SCI5", "Science 5", "Lower School", "—", "Grade 5", "Whole year"],
+        ["ENG8", "English 8", "High School", "—", "Grade 8", "Whole year"],
+        [
+          "MATH10",
+          "Mathematics 10",
+          "High School",
+          "—",
+          "Grade 10",
+          "Whole year",
+        ],
+        ["FIL9", "Filipino 9", "High School", "—", "Grade 9", "Whole year"],
+        [
+          "GENMATH",
+          "General Mathematics",
+          "Senior High School",
+          "—",
+          "Grade 11",
+          "1st Semester",
+        ],
+        [
+          "PHYS11",
+          "Physical Science",
+          "Senior High School",
+          "—",
+          "Grade 11",
+          "2nd Semester",
+        ],
+        [
+          "IT101",
+          "Introduction to Computing",
+          "College",
+          "Information Technology",
+          "1st Year",
+          "1st Semester",
+        ],
+        [
+          "IT204",
+          "Data Structures",
+          "College",
+          "Information Technology",
+          "2nd Year",
+          "2nd Semester",
+        ],
+        [
+          "BA201",
+          "Principles of Marketing",
+          "College",
+          "Business Administration",
+          "2nd Year",
+          "1st Semester",
+        ],
+        [
+          "ENG210",
+          "Engineering Mechanics",
+          "College",
+          "Engineering",
+          "2nd Year",
+          "1st Semester",
+        ],
+        [
+          "EDU301",
+          "Assessment of Learning",
+          "College",
+          "Education",
+          "3rd Year",
+          "1st Semester",
+        ],
+      ].map(([code, name, div, dept, lvl, sem]) => ({
+        code,
+        name,
+        div,
+        dept,
+        lvl,
+        sem,
+      }));
+      const SEEDS = [
+        ["f1", "IT204", "Midterm Examination", 4],
+        ["f2", "MATH10", "Final Examination", 3],
+        ["f3", "SCI5", "Preliminary Examination", 2],
+        ["f4", "GENMATH", "Preliminary Examination", 1],
+        ["f5", "BA201", "Midterm Examination", 0],
+        ["f6", "ENG210", "Final Examination", 1],
+        ["f7", "MATH3", "Midterm Examination", 0],
+        ["f8", "ENG8", "Midterm Examination", 3],
+        ["f9", "EDU301", "Preliminary Examination", 2],
+        ["f10", "IT101", "Preliminary Examination", 0],
+        ["f1", "IT101", "Final Examination", 2],
+        ["f2", "FIL9", "Final Examination", 1],
+      ];
+      const SEED = SEEDS.map(([fac, code, type, k], i) => {
+        const f = FAC.find((x) => x.id === fac),
+          s = SUBJ.find((x) => x.code === code),
+          d = (n) => `Nov ${5 + i + n * 2}, 2026, ${8 + n}:15 AM`;
+        return {
+          id: `REP-2026-${String(i + 1).padStart(4, "0")}`,
+          fac,
+          fn: f.name,
+          code,
+          name: s.name,
+          type,
+          div: f.div,
+          dept: f.dept,
+          ts: new Date(2026, 10, 5 + i).getTime(),
+          sub: `Nov ${5 + i}, 2026`,
+          status: ST[k],
+          tl: ST.slice(0, k + 1).map((x, j) => ({
+            s: x,
+            by: j === 0 || j === 4 ? f.name : SUP.name,
+            at: d(j),
+          })),
+          rem:
+            k === 1
+              ? [
+                  {
+                    by: SUP.name,
+                    text: "Using the long bond paper stock; expect completion in two working days.",
+                    at: d(1),
+                  },
+                ]
+              : [],
+          pages: 4 + (i % 5) * 2,
+          copies: 30 + i * 5,
+          ay: "2026–2027",
+          sem: s.sem === "Whole year" ? "1st Semester" : s.sem,
+          due: `Dec ${8 + i}, 2026`,
+          notes: i % 3 ? "" : "Print double-sided on short bond paper.",
+          file: `${code}_${type.split(" ")[0]}_2026.${i % 2 ? "docx" : "pdf"}`,
+        };
+      });
+      const NOT0 = [
+        {
+          to: "f1",
+          text: "Reproduced examination materials for IT101 are ready for pickup.",
+          at: "Nov 25, 2026, 10:05 AM",
+          read: false,
+          req: "REP-2026-0011",
+        },
+        {
+          to: "f1",
+          text: "Reproduced examination materials for IT204 have been released.",
+          at: "Nov 20, 2026, 2:40 PM",
+          read: true,
+          req: "REP-2026-0001",
+        },
+        {
+          to: "f2",
+          text: "Reminder: confirm distribution to proctors for MATH10 (REP-2026-0002).",
+          at: "Nov 22, 2026, 9:00 AM",
+          read: false,
+          req: "REP-2026-0002",
+        },
+        {
+          to: "f3",
+          text: "Reproduced examination materials for SCI5 are ready for pickup.",
+          at: "Nov 24, 2026, 9:12 AM",
+          read: false,
+          req: "REP-2026-0003",
+        },
+        {
+          to: "s1",
+          text: "New reproduction request: BA201 Midterm Examination.",
+          at: "Nov 9, 2026, 9:15 AM",
+          read: false,
+          req: "REP-2026-0005",
+        },
+        {
+          to: "s1",
+          text: "New reproduction request: IT101 Preliminary Examination.",
+          at: "Nov 14, 2026, 8:15 AM",
+          read: false,
+          req: "REP-2026-0010",
+        },
+      ].map((n, i) => ({ ...n, id: i }));
+      const NAV = {
+        faculty: [
+          ["dash", "Dashboard", "home"],
+          ["submit", "Submit Reproduction Request", "plus"],
+          ["mine", "My Requests", "list"],
+          ["all", "All Faculty Requests", "users"],
+          ["subjects", "Subject Directory", "book"],
+          ["exams", "Examination Directory", "file"],
+          ["notifs", "Notifications", "bell"],
+          ["history", "Request History", "clock"],
+        ],
+        supplies: [
+          ["dash", "Dashboard", "home"],
+          ["incoming", "Incoming Requests", "inbox"],
+          ["mgmt", "Reproduction Management", "cog"],
+          ["ready", "Ready for Pickup", "pkg"],
+          ["released", "Released Requests", "check"],
+          ["done", "Completed Requests", "checks"],
+          ["notifs", "Notifications", "bell"],
+        ],
+      };
+      const FL = [
+        ["fn", "Faculty"],
+        ["div", "Division"],
+        ["dept", "Department"],
+        ["code", "Subject"],
+        ["type", "Type"],
+        ["ay", "Academic year"],
+        ["status", "Status"],
+      ];
+      const card = "bg-white rounded-xl border border-slate-200 shadow-sm",
+        b1 =
+          "bg-leaf hover:bg-pine text-white rounded-lg px-3.5 py-2 text-sm font-semibold",
+        b2 =
+          "border border-slate-300 rounded-lg px-3.5 py-2 text-sm font-medium hover:bg-mist",
+        inp =
+          "border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white w-full";
+      const Badge = ({ s }) =>
+        html`<span
+          className=${"px-2 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap " +
+          BC[s]}
+          >${s}</span
+        >`;
+      const Stat = ({ l, v }) =>
+        html`<div className=${card + " p-4"}>
+          <div className="text-3xl font-bold text-pine">${v}</div>
+          <div className="text-sm text-slate-500 mt-1">${l}</div>
+        </div>`;
+      const Head = ({ t, sub, children }) =>
+        html`<div
+          className="flex flex-wrap items-center justify-between gap-3 mb-5"
+        >
+          <div>
+            <h1 className="text-xl font-bold text-pine">${t}</h1>
+            ${sub && html`<p className="text-sm text-slate-500">${sub}</p>`}
+          </div>
+          ${children}
+        </div>`;
+      const Sel = ({ v, set, o, ph }) =>
+        html`<select
+          aria-label=${ph}
+          className=${inp + " sm:w-auto"}
+          value=${v}
+          onChange=${(e) => set(e.target.value)}
+        >
+          <option value="">${ph}</option>
+          ${o.map((x) => html`<option key=${x}>${x}</option>`)}
+        </select>`;
+
+      function Table({ rows, fl = ["status", "type"], extra }) {
+        const { go } = useContext(C);
+        const [q, setQ] = useState(""),
+          [f, setF] = useState({}),
+          [so, setSo] = useState("new"),
+          [pg, setPg] = useState(0);
+        const m = rows.filter(
+          (r) =>
+            (r.id + r.fn + r.code + r.name + r.type)
+              .toLowerCase()
+              .includes(q.toLowerCase()) &&
+            FL.every(([k]) => !f[k] || r[k] === f[k]),
+        );
+        m.sort((a, b) =>
+          so === "new"
+            ? b.ts - a.ts
+            : so === "old"
+              ? a.ts - b.ts
+              : so === "due"
+                ? a.due.localeCompare(b.due)
+                : b.copies - a.copies,
+        );
+        const n = Math.max(1, Math.ceil(m.length / 6)),
+          p = Math.min(pg, n - 1);
+        return html`<div className=${card}>
+          <div className="p-3 flex flex-wrap gap-2 border-b border-slate-200">
+            <input
+              aria-label="Search"
+              className=${inp + " sm:w-60"}
+              placeholder="Search reference, faculty, subject"
+              value=${q}
+              onChange=${(e) => {
+                setQ(e.target.value);
+                setPg(0);
+              }}
+            />
+            ${FL.filter(([k]) => fl.includes(k)).map(
+              ([k, l]) =>
+                html`<${Sel}
+                  key=${k}
+                  v=${f[k] || ""}
+                  set=${(v) => {
+                    setF({ ...f, [k]: v });
+                    setPg(0);
+                  }}
+                  o=${[...new Set(rows.map((r) => r[k]))].sort()}
+                  ph=${"All: " + l}
+                />`,
+            )}
+            <select
+              aria-label="Sort"
+              className=${inp + " sm:w-auto"}
+              value=${so}
+              onChange=${(e) => setSo(e.target.value)}
+            >
+              <option value="new">Newest first</option>
+              <option value="old">Oldest first</option>
+              <option value="due">Requested date</option>
+              <option value="copies">Most copies</option>
+            </select>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-mist text-left text-slate-600">
+                <tr>
+                  ${[
+                    "Reference",
+                    "Faculty",
+                    "Subject",
+                    "Type",
+                    "Division / Department",
+                    "Submitted",
+                    "Needed by",
+                    "Copies",
+                    "Status",
+                    "Updated",
+                    "",
+                  ].map(
+                    (x, i) =>
+                      html`<th
+                        key=${i}
+                        className="px-3 py-2 font-semibold whitespace-nowrap"
+                      >
+                        ${x}
+                      </th>`,
+                  )}
+                </tr>
+              </thead>
+              <tbody>
+                ${m.slice(p * 6, p * 6 + 6).map(
+                  (r) =>
+                    html`<tr
+                      key=${r.id}
+                      className="border-t border-slate-100 hover:bg-mist"
+                    >
+                      <td
+                        className="px-3 py-2 font-medium text-leaf whitespace-nowrap"
+                      >
+                        ${r.id}
+                      </td>
+                      <td className="px-3 py-2 whitespace-nowrap">${r.fn}</td>
+                      <td className="px-3 py-2">${r.code} · ${r.name}</td>
+                      <td className="px-3 py-2">${r.type}</td>
+                      <td className="px-3 py-2">
+                        ${r.div}${r.dept !== "—" ? " / " + r.dept : ""}
+                      </td>
+                      <td className="px-3 py-2 whitespace-nowrap">${r.sub}</td>
+                      <td className="px-3 py-2 whitespace-nowrap">${r.due}</td>
+                      <td className="px-3 py-2">${r.copies}</td>
+                      <td className="px-3 py-2"><${Badge} s=${r.status} /></td>
+                      <td className="px-3 py-2 whitespace-nowrap">
+                        ${dOnly(r.tl[r.tl.length - 1].at)}
+                      </td>
+                      <td className="px-3 py-2 whitespace-nowrap">
+                        <div className="flex gap-2">
+                          <button
+                            className=${b2 + " !py-1"}
+                            onClick=${() => go("detail", r.id)}
+                          >
+                            View details</button
+                          >${extra && extra(r)}
+                        </div>
+                      </td>
+                    </tr>`,
+                )}
+                ${!m.length &&
+                html`<tr>
+                  <td colspan="11" className="p-8 text-center text-slate-500">
+                    No requests match. Clear a filter or search term to see
+                    more.
+                  </td>
+                </tr>`}
+              </tbody>
+            </table>
+          </div>
+          <div
+            className="p-3 flex items-center justify-between text-sm text-slate-600 border-t border-slate-200"
+          >
+            <span>${m.length} request${m.length === 1 ? "" : "s"}</span>
+            <div className="flex items-center gap-2">
+              <button
+                className=${b2}
+                disabled=${p === 0}
+                onClick=${() => setPg(p - 1)}
+              >
+                Previous</button
+              ><span>Page ${p + 1} of ${n}</span
+              ><button
+                className=${b2}
+                disabled=${p >= n - 1}
+                onClick=${() => setPg(p + 1)}
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        </div>`;
+      }
+
+      function Detail({ r }) {
+        const { u, go, say, setModal, adv, upd, nt, ask } = useContext(C);
+        const ok = r.fac === u.id || u.role === "supplies";
+        const [rm, setRm] = useState("");
+        const ev = (s) => r.tl.find((t) => t.s === s);
+        const nx = NX[r.status];
+        const info = [
+          ["Reference", r.id],
+          ["Faculty", r.fn],
+          [
+            "Division / department",
+            r.div + (r.dept !== "—" ? " / " + r.dept : ""),
+          ],
+          ["Subject", r.code + " · " + r.name],
+          ["Examination type", r.type],
+          ["Academic year / semester", r.ay + " · " + r.sem],
+          ["Pages × copies", r.pages + " × " + r.copies],
+          ["Submitted", r.sub],
+          ["Requested completion", r.due],
+          ["Released", ev("Released")?.at || "Not yet"],
+          [
+            "Distribution confirmed",
+            ev("Distributed to Proctors")?.at ||
+              (r.status === "Released"
+                ? "Awaiting faculty confirmation"
+                : "Not yet"),
+          ],
+          ["Special instructions", r.notes || "None"],
+        ];
+        return html`<div>
+          <button
+            className="text-sm text-leaf mb-3"
+            onClick=${() => go("back")}
+          >
+            ← Back</button
+          ><${Head} t=${r.id} sub=${r.code + " · " + r.type}
+            ><${Badge} s=${r.status}
+          /><//>
+          <div className=${card + " p-4 mb-4"}>
+            <ol className="flex flex-col sm:flex-row gap-3">
+              ${ST.map((s, i) => {
+                const k = ST.indexOf(r.status),
+                  t = ev(s),
+                  done = i < k || (i === k && k === 4),
+                  cur = i === k && !done;
+                return html`<li
+                  key=${s}
+                  className="flex-1 flex sm:flex-col items-start gap-2 sm:gap-1"
+                >
+                  <div className="flex items-center sm:w-full gap-2">
+                    <span
+                      className=${"w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold shrink-0 " +
+                      (done
+                        ? "bg-leaf text-white"
+                        : cur
+                          ? "bg-tint text-leaf ring-2 ring-leaf"
+                          : "bg-slate-100 text-slate-400")}
+                      >${done ? "✓" : i + 1}</span
+                    ><span
+                      className=${"hidden sm:block h-0.5 flex-1 " +
+                      (i < k ? "bg-leaf" : "bg-slate-200") +
+                      (i === 4 ? " !hidden" : "")}
+                    ></span>
+                  </div>
+                  <div>
+                    <div
+                      className=${"text-sm font-semibold " +
+                      (done || cur ? "" : "text-slate-400")}
+                    >
+                      ${s}
+                    </div>
+                    <div className="text-xs text-slate-500">
+                      ${t ? t.at : "Pending"}
+                    </div>
+                  </div>
+                </li>`;
+              })}
+            </ol>
+          </div>
+          <div className="grid lg:grid-cols-3 gap-4">
+            <div className="lg:col-span-2 space-y-4">
+              <div
+                className=${card + " p-4 grid sm:grid-cols-2 gap-x-6 gap-y-3"}
+              >
+                ${info.map(
+                  ([k, v]) =>
+                    html`<div key=${k}>
+                      <div className="text-xs text-slate-500">${k}</div>
+                      <div className="text-sm font-medium">${v}</div>
+                    </div>`,
+                )}
+              </div>
+              <div
+                className=${card +
+                " p-4 flex items-center justify-between gap-3"}
+              >
+                <div className="flex items-center gap-3">
+                  <${Ic} n="file" />
+                  <div>
+                    <div className="text-sm font-medium">
+                      ${ok ? r.file : "Confidential examination file"}
+                    </div>
+                    <div className="text-xs text-slate-500">
+                      ${ok
+                        ? r.file.split(".").pop().toUpperCase() + " document"
+                        : "Only the submitting faculty member and the Supplies Office can open this file."}
+                    </div>
+                  </div>
+                </div>
+                ${ok &&
+                html`<div className="flex gap-2">
+                  <button
+                    className=${b2}
+                    onClick=${() => setModal({ prev: r })}
+                  >
+                    Preview</button
+                  ><button
+                    className=${b2}
+                    onClick=${() => say("Download started: " + r.file)}
+                  >
+                    Download
+                  </button>
+                </div>`}
+              </div>
+              ${u.role === "supplies" &&
+              nx &&
+              html`<div
+                className=${card +
+                " p-4 flex items-center justify-between gap-3"}
+              >
+                <div>
+                  <h3 className="font-semibold">Reproduction management</h3>
+                  <p className="text-sm text-slate-500">
+                    Next status: ${nx[0]}
+                  </p>
+                </div>
+                <button className=${b1} onClick=${() => adv(r)}>
+                  ${nx[1]}
+                </button>
+              </div>`}
+              ${r.fac === u.id &&
+              r.status === "Released" &&
+              html`<div
+                className=${card +
+                " p-4 flex items-center justify-between gap-3"}
+              >
+                <div>
+                  <h3 className="font-semibold">Materials released</h3>
+                  <p className="text-sm text-slate-500">
+                    Confirm once the reproduced materials reach your proctors.
+                  </p>
+                </div>
+                <button
+                  className=${b1}
+                  onClick=${() =>
+                    ask(
+                      "Confirm distribution",
+                      "Confirm that the reproduced examination materials were distributed to proctors?",
+                      () => {
+                        upd(r.id, "Distributed to Proctors", [
+                          { s: "Distributed to Proctors", by: u.name },
+                        ]);
+                        nt(
+                          "s1",
+                          `${u.name} confirmed distribution to proctors for ${r.id}.`,
+                          r.id,
+                        );
+                        say("Distribution confirmed");
+                      },
+                    )}
+                >
+                  Confirm Distribution to Proctors
+                </button>
+              </div>`}
+              <div className=${card + " p-4"}>
+                <h3 className="font-semibold mb-2">Supplies Office remarks</h3>
+                ${r.rem.map(
+                  (x, i) =>
+                    html`<div
+                      key=${i}
+                      className="bg-mist rounded-lg p-3 mb-2 text-sm"
+                    >
+                      ${x.text}
+                      <div className="text-xs text-slate-500 mt-1">
+                        ${x.by} · ${x.at}
+                      </div>
+                    </div>`,
+                )}${!r.rem.length &&
+                html`<p className="text-sm text-slate-500">No remarks yet.</p>`}
+                ${u.role === "supplies" &&
+                html`<div className="mt-3">
+                  <textarea
+                    aria-label="Remark"
+                    className=${inp}
+                    rows="2"
+                    placeholder="Add a remark or note"
+                    value=${rm}
+                    onChange=${(e) => setRm(e.target.value)}
+                  /><button
+                    className=${b2 + " mt-2"}
+                    onClick=${() => {
+                      if (!rm.trim()) return say("Enter a remark first");
+                      upd(r.id, r.status, [], {
+                        rem: [...r.rem, { by: u.name, text: rm, at: now() }],
+                      });
+                      nt(
+                        r.fac,
+                        `Supplies Office added a remark to ${r.id}.`,
+                        r.id,
+                      );
+                      setRm("");
+                      say("Remark added");
+                    }}
+                  >
+                    Add remark
+                  </button>
+                </div>`}
+              </div>
+            </div>
+            <div className=${card + " p-4"}>
+              <h3 className="font-semibold mb-3">Request history</h3>
+              <ol className="border-l-2 border-leaf/30 ml-1.5">
+                ${[...r.tl].reverse().map(
+                  (t, i) =>
+                    html`<li key=${i} className="pl-4 pb-4 relative">
+                      <span
+                        className=${"absolute -left-[7px] top-1 w-3 h-3 rounded-full " +
+                        (i ? "bg-slate-300" : "bg-leaf")}
+                      ></span>
+                      <div className="text-sm font-semibold">${t.s}</div>
+                      <div className="text-xs text-slate-500">
+                        ${t.by} · ${t.at}
+                      </div>
+                    </li>`,
+                )}
+              </ol>
+            </div>
+          </div>
+        </div>`;
+      }
+      const NX = {
+        Submitted: ["Processing", "Start processing"],
+        Processing: ["Ready for Pickup", "Mark as Ready for Pickup"],
+        "Ready for Pickup": ["Released", "Record release"],
+      };
+
+      function Form() {
+        const { u, setReqs, nt, go, reqs, pg } = useContext(C);
+        const subs = SUBJ.filter(
+          (s) => s.div === u.div && (u.div !== "College" || s.dept === u.dept),
+        );
+        const [f, setF] = useState({
+            code: pg.id || "",
+            type: "Preliminary Examination",
+            ay: "2026–2027",
+            sem: "1st Semester",
+            pages: "",
+            copies: "",
+            due: "",
+            notes: "",
+          }),
+          [file, setFile] = useState(null),
+          [err, setErr] = useState(""),
+          [done, setDone] = useState(null);
+        const set = (k, v) => setF({ ...f, [k]: v });
+        const L = (t) =>
+          html`<label className="block text-sm font-medium mb-1">${t}</label>`;
+        if (done)
+          return html`<div
+            className=${card + " p-8 text-center max-w-lg mx-auto"}
+          >
+            <h2 className="text-lg font-bold text-pine">
+              Reproduction request submitted
+            </h2>
+            <p className="text-sm text-slate-600 mt-2">
+              Your reference number is
+            </p>
+            <p className="text-2xl font-bold text-leaf my-2">${done}</p>
+            <p className="text-sm text-slate-600">
+              The Supplies Office has received it with status Submitted.
+            </p>
+            <div className="flex gap-2 justify-center mt-5">
+              <button className=${b1} onClick=${() => go("detail", done)}>
+                View request</button
+              ><button
+                className=${b2}
+                onClick=${() => {
+                  setDone(null);
+                  setFile(null);
+                  setF({
+                    ...f,
+                    code: "",
+                    pages: "",
+                    copies: "",
+                    due: "",
+                    notes: "",
+                  });
+                }}
+              >
+                Submit another
+              </button>
+            </div>
+          </div>`;
+        const sub = () => {
+          const s = SUBJ.find((x) => x.code === f.code);
+          if (!s || !f.pages || !f.copies || !f.due) {
+            const mi = [
+              !s && "subject",
+              !f.pages && "number of pages",
+              !f.copies && "number of copies",
+              !f.due && "requested completion date",
+            ].filter(Boolean);
+            return setErr("Complete these fields: " + mi.join(", ") + ".");
+          }
+          if (!file)
+            return setErr("Upload the examination file (PDF or DOCX).");
+          const id = `REP-2026-${String(reqs.length + 1).padStart(4, "0")}`,
+            t = now();
+          setReqs((rs) => [
+            ...rs,
+            {
+              id,
+              fac: u.id,
+              fn: u.name,
+              code: s.code,
+              name: s.name,
+              type: f.type,
+              div: u.div,
+              dept: u.dept,
+              ts: Date.now(),
+              sub: dOnly(t),
+              status: "Submitted",
+              tl: [{ s: "Submitted", by: u.name, at: t }],
+              rem: [],
+              pages: f.pages,
+              copies: f.copies,
+              ay: f.ay,
+              sem: f.sem,
+              due: f.due,
+              notes: f.notes,
+              file,
+            },
+          ]);
+          nt("s1", `New reproduction request: ${s.code} ${f.type}.`, id);
+          nt(u.id, `Reproduction request ${id} successfully submitted.`, id);
+          setDone(id);
+        };
+        return html`<div>
+          <${Head}
+            t="Submit Reproduction Request"
+            sub="Subject details come from the Subject Directory."
+          />
+          <div className=${card + " p-5 grid sm:grid-cols-2 gap-4 max-w-3xl"}>
+            <h2
+              className="sm:col-span-2 text-sm font-semibold text-pine border-b border-slate-200 pb-1 mt-2"
+            >
+              Faculty information
+            </h2>
+            <div>
+              ${L("Faculty name")}<input
+                className=${inp + " bg-mist"}
+                readonly
+                value=${u.name}
+              />
+            </div>
+            <div>
+              ${L("Division / department")}<input
+                className=${inp + " bg-mist"}
+                readonly
+                value=${u.div + (u.dept !== "—" ? " / " + u.dept : "")}
+              />
+            </div>
+            <h2
+              className="sm:col-span-2 text-sm font-semibold text-pine border-b border-slate-200 pb-1 mt-2"
+            >
+              Examination information
+            </h2>
+            <div>
+              ${L("Subject")}<select
+                className=${inp}
+                value=${f.code}
+                onChange=${(e) => set("code", e.target.value)}
+              >
+                <option value="">Select from Subject Directory</option>
+                ${subs.map(
+                  (s) =>
+                    html`<option key=${s.code} value=${s.code}>
+                      ${s.name}
+                    </option>`,
+                )}
+              </select>
+            </div>
+            <div>
+              ${L("Subject code")}<input
+                className=${inp + " bg-mist"}
+                readonly
+                value=${f.code}
+              />
+            </div>
+            <div>
+              ${L("Examination type")}<select
+                className=${inp}
+                value=${f.type}
+                onChange=${(e) => set("type", e.target.value)}
+              >
+                ${TYPES.map((t) => html`<option key=${t}>${t}</option>`)}
+              </select>
+            </div>
+            <div>
+              ${L("Academic year")}<input
+                className=${inp}
+                value=${f.ay}
+                onChange=${(e) => set("ay", e.target.value)}
+              />
+            </div>
+            <div>
+              ${L("Semester")}<select
+                className=${inp}
+                value=${f.sem}
+                onChange=${(e) => set("sem", e.target.value)}
+              >
+                ${["1st Semester", "2nd Semester", "Summer"].map(
+                  (t) => html`<option key=${t}>${t}</option>`,
+                )}
+              </select>
+            </div>
+            <div>
+              ${L("Requested completion date")}<input
+                type="date"
+                className=${inp}
+                value=${f.due}
+                onChange=${(e) => set("due", e.target.value)}
+              />
+            </div>
+            <h2
+              className="sm:col-span-2 text-sm font-semibold text-pine border-b border-slate-200 pb-1 mt-2"
+            >
+              Reproduction details
+            </h2>
+            <div>
+              ${L("Number of pages")}<input
+                type="number"
+                min="1"
+                className=${inp}
+                value=${f.pages}
+                onChange=${(e) => set("pages", e.target.value)}
+              />
+            </div>
+            <div>
+              ${L("Number of copies to reproduce")}<input
+                type="number"
+                min="1"
+                className=${inp}
+                value=${f.copies}
+                onChange=${(e) => set("copies", e.target.value)}
+              />
+            </div>
+            <div className="sm:col-span-2">
+              ${L("Special reproduction instructions")}<textarea
+                rows="2"
+                className=${inp}
+                value=${f.notes}
+                onChange=${(e) => set("notes", e.target.value)}
+              />
+            </div>
+            <h2
+              className="sm:col-span-2 text-sm font-semibold text-pine border-b border-slate-200 pb-1 mt-2"
+            >
+              File upload
+            </h2>
+            <div className="sm:col-span-2">
+              ${L("Examination file")}${file
+                ? html`<div
+                    className="flex items-center justify-between border border-slate-300 rounded-lg p-3 text-sm"
+                  >
+                    <span>${file} · ${file.split(".").pop().toUpperCase()}</span
+                    ><label className="text-leaf cursor-pointer ml-auto mr-4"
+                      >Replace<input
+                        type="file"
+                        accept=".pdf,.docx"
+                        className="hidden"
+                        onChange=${(e) => {
+                          const n = e.target.files[0]?.name;
+                          if (n && /\.(pdf|docx)$/i.test(n)) {
+                            setFile(n);
+                            setErr("");
+                          } else
+                            setErr("Only PDF and DOCX files are accepted.");
+                        }} /></label
+                    ><button
+                      className="text-red-700"
+                      onClick=${() => setFile(null)}
+                    >
+                      Remove
+                    </button>
+                  </div>`
+                : html`<label
+                    className="flex flex-col items-center gap-1 border-2 border-dashed border-slate-300 rounded-lg p-6 text-sm text-slate-600 cursor-pointer hover:bg-mist"
+                    ><${Ic} n="upload" />Click to choose a file<span
+                      className="text-xs text-slate-500"
+                      >PDF or DOCX only</span
+                    ><input
+                      type="file"
+                      accept=".pdf,.docx"
+                      className="hidden"
+                      onChange=${(e) => {
+                        const n = e.target.files[0]?.name;
+                        if (!n) return;
+                        if (/\.(pdf|docx)$/i.test(n)) {
+                          setFile(n);
+                          setErr("");
+                        } else setErr("Only PDF and DOCX files are accepted.");
+                      }}
+                  /></label>`}
+            </div>
+            ${err &&
+            html`<p className="sm:col-span-2 text-sm text-red-700">${err}</p>`}
+            <div className="sm:col-span-2">
+              <button className=${b1} onClick=${sub}>
+                Submit reproduction request
+              </button>
+            </div>
+          </div>
+        </div>`;
+      }
+
+      function Subjects() {
+        const { u, go } = useContext(C);
+        const [q, setQ] = useState(""),
+          [dv, setDv] = useState(""),
+          [dp, setDp] = useState(""),
+          [sel, setSel] = useState(null);
+        const f = SUBJ.filter(
+          (s) =>
+            (s.code + s.name).toLowerCase().includes(q.toLowerCase()) &&
+            (!dv || s.div === dv) &&
+            (!dp || s.dept === dp),
+        );
+        return html`<div>
+          <${Head}
+            t="Subject Directory"
+            sub="Select a row to see subject details."
+          />${sel &&
+          html`<div
+            className=${card +
+            " p-4 mb-4 text-sm flex flex-wrap justify-between gap-3"}
+          >
+            <div>
+              <b>${sel.code} · ${sel.name}</b>
+              <div className="text-slate-600">
+                ${sel.div} · ${sel.dept} · ${sel.lvl} · ${sel.sem}
+              </div>
+            </div>
+            ${u.role === "faculty" &&
+            html`<button
+              className=${b1}
+              onClick=${() => go("submit", sel.code)}
+            >
+              Request reproduction
+            </button>`}
+          </div>`}
+          <div className=${card}>
+            <div className="p-3 flex flex-wrap gap-2 border-b border-slate-200">
+              <input
+                aria-label="Search"
+                className=${inp + " sm:w-64"}
+                placeholder="Search by name or code"
+                value=${q}
+                onChange=${(e) => setQ(e.target.value)}
+              /><${Sel}
+                v=${dv}
+                set=${setDv}
+                o=${DIVS}
+                ph="All divisions"
+              /><${Sel}
+                v=${dp}
+                set=${setDp}
+                o=${[
+                  ...new Set(SUBJ.map((s) => s.dept).filter((d) => d !== "—")),
+                ]}
+                ph="All departments"
+              />
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="bg-mist text-left">
+                  <tr>
+                    ${[
+                      "Code",
+                      "Subject",
+                      "Division",
+                      "Department",
+                      "Level",
+                      "Semester",
+                    ].map(
+                      (x) => html`<th key=${x} className="px-3 py-2">${x}</th>`,
+                    )}
+                  </tr>
+                </thead>
+                <tbody>
+                  ${f.map(
+                    (s) =>
+                      html`<tr
+                        key=${s.code}
+                        className="border-t border-slate-100 hover:bg-mist cursor-pointer"
+                        onClick=${() => setSel(s)}
+                      >
+                        <td className="px-3 py-2 font-medium text-leaf">
+                          ${s.code}
+                        </td>
+                        <td className="px-3 py-2">${s.name}</td>
+                        <td className="px-3 py-2">${s.div}</td>
+                        <td className="px-3 py-2">${s.dept}</td>
+                        <td className="px-3 py-2">${s.lvl}</td>
+                        <td className="px-3 py-2">${s.sem}</td>
+                      </tr>`,
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>`;
+      }
+
+      function Notifs() {
+        const { u, nots, setNots, go } = useContext(C);
+        const mine = nots.filter((n) => n.to === u.id);
+        return html`<div>
+          <${Head}
+            t="Notifications"
+            sub=${mine.filter((n) => !n.read).length + " unread"}
+            ><button
+              className=${b2}
+              onClick=${() =>
+                setNots((ns) =>
+                  ns.map((n) => (n.to === u.id ? { ...n, read: true } : n)),
+                )}
+            >
+              Mark all as read
+            </button><//
+          >
+          <div className=${card + " divide-y divide-slate-100"}>
+            ${mine.map(
+              (n) =>
+                html`<div key=${n.id} className="p-4 flex items-start gap-3">
+                  <span
+                    className=${"w-2 h-2 rounded-full mt-2 " +
+                    (n.read ? "bg-transparent" : "bg-leaf")}
+                  ></span>
+                  <div className="flex-1">
+                    <div
+                      className=${"text-sm " + (n.read ? "" : "font-semibold")}
+                    >
+                      ${n.text}
+                    </div>
+                    <div className="text-xs text-slate-500">${n.at}</div>
+                  </div>
+                  <button
+                    className="text-sm text-leaf"
+                    onClick=${() => {
+                      setNots((ns) =>
+                        ns.map((x) =>
+                          x.id === n.id ? { ...x, read: true } : x,
+                        ),
+                      );
+                      go("detail", n.req);
+                    }}
+                  >
+                    Open
+                  </button>
+                </div>`,
+            )}${!mine.length &&
+            html`<p className="p-8 text-center text-slate-500">
+              No notifications yet.
+            </p>`}
+          </div>
+        </div>`;
+      }
+
+      function App() {
+        const [uid, setUid] = useState("f1"),
+          [reqs, setReqs] = useState(SEED),
+          [nots, setNots] = useState(NOT0),
+          [pg, setPg] = useState({ n: "dash" }),
+          [hist, setHist] = useState([]),
+          [toast, setToast] = useState(""),
+          [open, setOpen] = useState(false),
+          [modal, setModal] = useState(null),
+          [menu, setMenu] = useState(false);
+        if (!uid)
+          return html`<div
+            className="min-h-screen flex items-center justify-center p-4"
+          >
+            <div className=${card + " p-6 max-w-sm w-full"}>
+              <h1 className="text-lg font-bold text-pine">
+                You have been logged out
+              </h1>
+              <p className="text-sm text-slate-500 mt-1 mb-4">
+                Choose an account to continue the prototype.
+              </p>
+              <div className="space-y-2 max-h-80 overflow-y-auto">
+                ${ACC.map(
+                  (a) =>
+                    html`<button
+                      key=${a.id}
+                      className=${b2 + " w-full text-left"}
+                      onClick=${() => {
+                        setUid(a.id);
+                        setPg({ n: "dash" });
+                        setHist([]);
+                      }}
+                    >
+                      ${a.name}
+                      <span className="text-slate-500"
+                        >·
+                        ${a.role === "faculty"
+                          ? "Faculty"
+                          : "Supplies Office"}</span
+                      >
+                    </button>`,
+                )}
+              </div>
+            </div>
+          </div>`;
+        const u = ACC.find((x) => x.id === uid),
+          nav = NAV[u.role],
+          ini = u.name
+            .split(" ")
+            .map((x) => x[0])
+            .slice(0, 2)
+            .join("");
+        const say = (m) => {
+          setToast(m);
+          setTimeout(() => setToast(""), 2600);
+        };
+        const go = (n, id) => {
+          if (n === "back") {
+            setPg(hist[hist.length - 1] || { n: "dash" });
+            setHist(hist.slice(0, -1));
+          } else {
+            setHist(n === "detail" ? [...hist, pg] : []);
+            setPg({ n, id });
+          }
+          setOpen(false);
+          window.scrollTo(0, 0);
+        };
+        const upd = (id, status, en, patch = {}) =>
+          setReqs((rs) =>
+            rs.map((r) =>
+              r.id === id
+                ? {
+                    ...r,
+                    ...patch,
+                    status,
+                    tl: [...r.tl, ...en.map((e) => ({ ...e, at: now() }))],
+                  }
+                : r,
+            ),
+          );
+        const nt = (to, text, req) =>
+          setNots((n) => [
+            { id: Math.random(), to, text, at: now(), read: false, req },
+            ...n,
+          ]);
+        const ask = (t, x, fn) => setModal({ t, x, fn });
+        const MSG = {
+          Processing: (r) =>
+            `Your reproduction request ${r.id} is now being processed.`,
+          "Ready for Pickup": (r) =>
+            `Reproduced examination materials for ${r.code} are ready for pickup.`,
+          Released: (r) =>
+            `Reproduced examination materials for ${r.code} have been released.`,
+        };
+        const adv = (r) => {
+          const s = NX[r.status][0];
+          const run = () => {
+            upd(r.id, s, [{ s, by: u.name }]);
+            nt(r.fac, MSG[s](r), r.id);
+            if (s === "Released")
+              nt(
+                r.fac,
+                `Reminder: confirm distribution to proctors for ${r.code} (${r.id}).`,
+                r.id,
+              );
+            say("Status updated to " + s);
+          };
+          s === "Released"
+            ? ask(
+                "Record release",
+                `Record the release of reproduced materials for ${r.id} at the current date and time?`,
+                run,
+              )
+            : run();
+        };
+        const mine = reqs.filter((r) => r.fac === u.id),
+          cnt = (a, s) => a.filter((r) => s.includes(r.status)).length,
+          unread = nots.filter((n) => n.to === u.id && !n.read).length;
+        const quick = (r) =>
+          NX[r.status] &&
+          html`<button className=${b1 + " !py-1"} onClick=${() => adv(r)}>
+            ${NX[r.status][1]}
+          </button>`;
+        const recent = (a) =>
+          [...a]
+            .sort(
+              (x, y) =>
+                new Date(y.tl[y.tl.length - 1].at) -
+                new Date(x.tl[x.tl.length - 1].at),
+            )
+            .slice(0, 5);
+        const T = (t, rows, fl, ex, sub) =>
+          html`<div>
+            <${Head} t=${t} sub=${sub} /><${Table}
+              rows=${rows}
+              fl=${fl}
+              extra=${ex}
+            />
+          </div>`;
+        let v;
+        const n = pg.n;
+        if (n === "detail")
+          v = html`<${Detail} r=${reqs.find((r) => r.id === pg.id)} />`;
+        else if (n === "notifs") v = html`<${Notifs} />`;
+        else if (n === "submit") v = html`<${Form} />`;
+        else if (n === "subjects") v = html`<${Subjects} />`;
+        else if (u.role === "faculty") {
+          if (n === "dash")
+            v = html`<div>
+              <${Head}
+                t=${"Welcome, " + u.name.split(" ")[0]}
+                sub=${new Date().toLocaleDateString("en-PH", {
+                  weekday: "long",
+                  month: "long",
+                  day: "numeric",
+                  year: "numeric",
+                }) +
+                " · " +
+                u.div +
+                (u.dept !== "—" ? " · " + u.dept : "")}
+                ><button className=${b1} onClick=${() => go("submit")}>
+                  Submit Reproduction Request
+                </button><//
+              >
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 mb-5">
+                <${Stat} l="Total requests" v=${mine.length} /><${Stat}
+                  l="Submitted"
+                  v=${cnt(mine, ["Submitted"])}
+                /><${Stat}
+                  l="Processing"
+                  v=${cnt(mine, ["Processing"])}
+                /><${Stat}
+                  l="Ready for pickup"
+                  v=${cnt(mine, ["Ready for Pickup"])}
+                /><${Stat}
+                  l="Released"
+                  v=${cnt(mine, ["Released", "Distributed to Proctors"])}
+                /><${Stat}
+                  l="Awaiting distribution confirmation"
+                  v=${cnt(mine, ["Released"])}
+                />
+              </div>
+              <div className="grid lg:grid-cols-2 gap-4">
+                <div className=${card + " p-4"}>
+                  <h3 className="font-semibold mb-2">Recent activity</h3>
+                  ${recent(mine).map(
+                    (r) =>
+                      html`<div
+                        key=${r.id}
+                        className="flex justify-between items-center py-2 border-t border-slate-100 cursor-pointer"
+                        onClick=${() => go("detail", r.id)}
+                      >
+                        <div>
+                          <div className="text-sm">${r.code} · ${r.type}</div>
+                          <div className="text-xs text-slate-500">
+                            ${r.tl[r.tl.length - 1].at}
+                          </div>
+                        </div>
+                        <${Badge} s=${r.status} />
+                      </div>`,
+                  )}
+                </div>
+                <div className=${card + " p-4"}>
+                  <h3 className="font-semibold mb-2">Recent notifications</h3>
+                  ${nots
+                    .filter((x) => x.to === u.id)
+                    .slice(0, 4)
+                    .map(
+                      (x) =>
+                        html`<div
+                          key=${x.id}
+                          className="py-2 border-t border-slate-100 text-sm"
+                        >
+                          ${!x.read &&
+                          html`<span
+                            className="inline-block w-2 h-2 rounded-full bg-leaf mr-2"
+                          ></span>`}${x.text}
+                          <div className="text-xs text-slate-500">${x.at}</div>
+                        </div>`,
+                    )}
+                </div>
+              </div>
+              <h3 className="font-semibold mt-5 mb-2">Recent requests</h3>
+              <${Table} rows=${mine} fl=${["status"]} />
+            </div>`;
+          else if (n === "mine")
+            v = T("My Requests", mine, ["status", "type", "ay"]);
+          else if (n === "all")
+            v = T(
+              "All Faculty Requests",
+              reqs,
+              ["fn", "div", "dept", "code", "type", "ay", "status"],
+              null,
+              "Request details are shared across faculty. Examination files stay private.",
+            );
+          else if (n === "exams")
+            v = T(
+              "Examination Directory",
+              reqs,
+              ["code", "div", "dept", "type", "ay", "status"],
+              null,
+              "Examination files stay private to the submitting faculty member.",
+            );
+          else
+            v = T(
+              "Request History",
+              mine.filter((r) => r.status === "Distributed to Proctors"),
+              ["type", "ay"],
+              null,
+              "Completed requests",
+            );
+        } else {
+          if (n === "dash")
+            v = html`<div>
+              <${Head} t="Supplies Office dashboard" sub=${u.name} />
+              <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-5">
+                <${Stat} l="Total requests" v=${reqs.length} /><${Stat}
+                  l="Newly submitted"
+                  v=${cnt(reqs, ["Submitted"])}
+                /><${Stat}
+                  l="Processing"
+                  v=${cnt(reqs, ["Processing"])}
+                /><${Stat}
+                  l="Ready for pickup"
+                  v=${cnt(reqs, ["Ready for Pickup"])}
+                /><${Stat}
+                  l="Released"
+                  v=${cnt(reqs, ["Released", "Distributed to Proctors"])}
+                />
+              </div>
+              <h3 className="font-semibold mb-2">Recently updated</h3>
+              <div className=${card + " divide-y divide-slate-100 mb-5"}>
+                ${recent(reqs).map(
+                  (r) =>
+                    html`<div
+                      key=${r.id}
+                      className="p-3 flex justify-between items-center cursor-pointer"
+                      onClick=${() => go("detail", r.id)}
+                    >
+                      <div className="text-sm">
+                        <b>${r.id}</b> · ${r.fn} · ${r.code}
+                        <div className="text-xs text-slate-500">
+                          ${r.tl[r.tl.length - 1].at}${r.status ===
+                          "Distributed to Proctors"
+                            ? " · Distribution confirmed"
+                            : r.status === "Released"
+                              ? " · Awaiting distribution confirmation"
+                              : ""}
+                        </div>
+                      </div>
+                      <${Badge} s=${r.status} />
+                    </div>`,
+                )}
+              </div>
+              <h3 className="font-semibold mb-2">Incoming requests</h3>
+              <${Table} rows=${reqs} fl=${["status"]} extra=${quick} />
+            </div>`;
+          else if (n === "incoming")
+            v = T(
+              "Incoming Reproduction Requests",
+              reqs,
+              ["fn", "div", "dept", "code", "type", "status"],
+              quick,
+            );
+          else if (n === "mgmt")
+            v = T(
+              "Reproduction Management",
+              reqs.filter((r) =>
+                ["Submitted", "Processing"].includes(r.status),
+              ),
+              ["div", "type", "status"],
+              quick,
+              "Pending requests to process",
+            );
+          else if (n === "ready")
+            v = T(
+              "Ready for Pickup",
+              reqs.filter((r) => r.status === "Ready for Pickup"),
+              ["div", "type"],
+              quick,
+            );
+          else if (n === "released")
+            v = T(
+              "Released Requests",
+              reqs.filter((r) => r.status === "Released"),
+              ["div", "type"],
+              null,
+              "Waiting for faculty to confirm distribution",
+            );
+          else
+            v = T(
+              "Completed Requests",
+              reqs.filter((r) => r.status === "Distributed to Proctors"),
+              ["div", "type"],
+              null,
+              "Distribution confirmed by faculty",
+            );
+        }
+        return html`<${C.Provider}
+          value=${{
+            u,
+            setReqs,
+            reqs,
+            nots,
+            setNots,
+            upd,
+            nt,
+            say,
+            go,
+            setModal,
+            adv,
+            ask,
+            pg,
+          }}
+          ><div className="min-h-screen flex">
+            <aside
+              className=${"fixed lg:sticky top-0 z-30 h-screen w-64 bg-white border-r border-slate-200 text-slate-700 flex flex-col transition-transform " +
+              (open ? "" : "-translate-x-full lg:translate-x-0")}
+            >
+              <div
+                className="p-4 border-b border-slate-200 flex items-center gap-3"
+              >
+                <span
+                  className="w-9 h-9 rounded-lg bg-leaf text-white flex items-center justify-center shrink-0"
+                  ><${Ic} n="pkg"
+                /></span>
+                <div>
+                  <div
+                    className="font-semibold text-sm leading-tight text-pine"
+                  >
+                    Examination Reproduction Request System
+                  </div>
+                  <div className="text-xs text-slate-500 mt-0.5">
+                    University administrative portal
+                  </div>
+                </div>
+              </div>
+              <nav className="p-3 space-y-1 flex-1 overflow-y-auto">
+                ${nav.map(
+                  ([k, l, i]) =>
+                    html`<button
+                      key=${k}
+                      onClick=${() => go(k)}
+                      className=${"w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-left " +
+                      (pg.n === k
+                        ? "bg-tint text-leaf font-semibold"
+                        : "text-slate-600 hover:bg-mist")}
+                    >
+                      <${Ic} n=${i} /><span className="flex-1">${l}</span
+                      >${k === "notifs" &&
+                      unread > 0 &&
+                      html`<span
+                        className="bg-leaf text-white text-xs rounded-full px-1.5"
+                        >${unread}</span
+                      >`}
+                    </button>`,
+                )}
+              </nav>
+              <div
+                className="p-3 border-t border-slate-200 flex items-center gap-2"
+              >
+                <span
+                  className="w-8 h-8 rounded-full bg-tint text-leaf text-xs font-semibold flex items-center justify-center"
+                  >${ini}</span
+                >
+                <div className="min-w-0">
+                  <div className="text-sm font-medium truncate">${u.name}</div>
+                  <div className="text-xs text-slate-500">
+                    ${u.role === "faculty"
+                      ? "Faculty member"
+                      : "Supplies Office staff"}
+                  </div>
+                </div>
+              </div>
+            </aside>
+            <div className="flex-1 min-w-0 bg-[#F7F9F7]">
+              <header
+                className="sticky top-0 z-20 bg-white border-b border-slate-200 px-4 py-2.5 flex items-center gap-3"
+              >
+                <button
+                  className="lg:hidden"
+                  aria-label="Menu"
+                  onClick=${() => setOpen(!open)}
+                >
+                  <${Ic} n="menu" />
+                </button>
+                <div className="flex-1 text-sm truncate">
+                  <span className="text-slate-500"
+                    >${u.role === "faculty" ? "Faculty" : "Supplies Office"} / </span
+                  ><b
+                    >${pg.n === "detail"
+                      ? "Request " + pg.id
+                      : (nav.find((x) => x[0] === pg.n) || nav[0])[1]}</b
+                  >
+                </div>
+                <button
+                  aria-label="Notifications"
+                  className="relative p-2 rounded-lg hover:bg-mist"
+                  onClick=${() => go("notifs")}
+                >
+                  <${Ic} n="bell" />${unread > 0 &&
+                  html`<span
+                    className="absolute -top-0.5 -right-0.5 bg-leaf text-white text-[10px] rounded-full px-1"
+                    >${unread}</span
+                  >`}
+                </button>
+                <div className="relative">
+                  <button
+                    aria-label="Profile menu"
+                    className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-mist"
+                    onClick=${() => setMenu(!menu)}
+                  >
+                    <span
+                      className="w-7 h-7 rounded-full bg-tint text-leaf text-xs font-semibold flex items-center justify-center"
+                      >${ini}</span
+                    ><span className="hidden sm:block text-sm"
+                      >${u.name}</span
+                    ></button
+                  >${menu &&
+                  html`<div
+                    className=${card + " absolute right-0 mt-2 w-72 p-3 z-40"}
+                  >
+                    <div className="text-xs text-slate-500 mb-1">
+                      Switch role (prototype)
+                    </div>
+                    <select
+                      aria-label="Switch account"
+                      className=${inp}
+                      value=${uid}
+                      onChange=${(e) => {
+                        setUid(e.target.value);
+                        setHist([]);
+                        setPg({ n: "dash" });
+                        setMenu(false);
+                      }}
+                    >
+                      <optgroup label="Supplies Office">
+                        <option value="s1">
+                          ${SUP.name} (Supplies Office)
+                        </option>
+                      </optgroup>
+                      <optgroup label="Faculty">
+                        ${FAC.map(
+                          (a) =>
+                            html`<option key=${a.id} value=${a.id}>
+                              ${a.name} (Faculty)
+                            </option>`,
+                        )}
+                      </optgroup></select
+                    ><button
+                      className="w-full text-left text-sm px-2 py-2 mt-2 rounded hover:bg-mist"
+                      onClick=${() => {
+                        setMenu(false);
+                        setModal({
+                          t: "Account",
+                          x:
+                            u.name +
+                            " · " +
+                            (u.role === "faculty"
+                              ? u.div + (u.dept !== "—" ? " / " + u.dept : "")
+                              : "Supplies Office"),
+                          fn: () => {},
+                          info: 1,
+                          ok: "Close",
+                        });
+                      }}
+                    >
+                      Account</button
+                    ><button
+                      className="w-full text-left text-sm px-2 py-2 rounded hover:bg-mist"
+                      onClick=${() => {
+                        setMenu(false);
+                        setUid(null);
+                      }}
+                    >
+                      Log out
+                    </button>
+                  </div>`}
+                </div>
+              </header>
+              <main className="p-4 lg:p-6 max-w-7xl mx-auto">${v}</main>
+            </div>
+          </div>
+          ${modal &&
+          html`<div
+            className="fixed inset-0 z-40 bg-black/50 flex items-center justify-center p-4"
+            onClick=${() => setModal(null)}
+          >
+            <div
+              className=${card + " p-6 max-w-md w-full"}
+              role="dialog"
+              onClick=${(e) => e.stopPropagation()}
+            >
+              ${modal.prev
+                ? html`<h3 className="font-bold text-pine">
+                      ${modal.prev.file}
+                    </h3>
+                    <div
+                      className="my-4 border border-slate-200 rounded-lg p-4 bg-mist text-sm text-slate-600 h-40 overflow-hidden"
+                    >
+                      ${modal.prev.code} ${modal.prev.type}<br />${modal.prev
+                        .pages}
+                      pages · ${modal.prev.copies} copies<br /><br />I. Multiple
+                      choice. Choose the best answer for each item…
+                    </div>
+                    <button className=${b1} onClick=${() => setModal(null)}>
+                      Close preview
+                    </button>`
+                : html`<h3 className="font-bold text-pine">${modal.t}</h3>
+                    <p className="text-sm my-3">${modal.x}</p>
+                    <div className="flex gap-2">
+                      <button
+                        className=${b1}
+                        onClick=${() => {
+                          modal.fn();
+                          setModal(null);
+                        }}
+                      >
+                        ${modal.ok || "Confirm"}</button
+                      >${!modal.info &&
+                      html`<button
+                        className=${b2}
+                        onClick=${() => setModal(null)}
+                      >
+                        Cancel
+                      </button>`}
+                    </div>`}
+            </div>
+          </div>`}
+          ${toast &&
+          html`<div
+            className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-pine text-white text-sm rounded-lg px-4 py-2 shadow-lg"
+            role="status"
+          >
+            ${toast}
+          </div>`}<//
+        >`;
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(
+        html`<${App} />`,
+      );
+    </script>
+  </body>
+</html>
